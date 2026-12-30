@@ -35,13 +35,32 @@ pub fn parseHexConst(comptime input: *const [7:0]u8) Self {
 }
 
 pub fn parseHex(input: []const u8) Self {
-    std.debug.assert(input.len == 7);
     std.debug.assert(input[0] == '#');
-    return initRGB(
-        extras.parseDigits(u8, input[1..3], 16) catch unreachable,
-        extras.parseDigits(u8, input[3..5], 16) catch unreachable,
-        extras.parseDigits(u8, input[5..7], 16) catch unreachable,
-    );
+    return switch (input.len) {
+        4 => initRGB(
+            extras.parseDigits(u8, input[1..][0..1], 16) catch unreachable,
+            extras.parseDigits(u8, input[2..][0..1], 16) catch unreachable,
+            extras.parseDigits(u8, input[3..][0..1], 16) catch unreachable,
+        ),
+        5 => initRGBA(
+            extras.parseDigits(u8, input[1..][0..1], 16) catch unreachable,
+            extras.parseDigits(u8, input[2..][0..1], 16) catch unreachable,
+            extras.parseDigits(u8, input[3..][0..1], 16) catch unreachable,
+            extras.parseDigits(u8, input[4..][0..1], 16) catch unreachable,
+        ),
+        7 => initRGB(
+            extras.parseDigits(u8, input[1..3], 16) catch unreachable,
+            extras.parseDigits(u8, input[3..5], 16) catch unreachable,
+            extras.parseDigits(u8, input[5..7], 16) catch unreachable,
+        ),
+        9 => initRGBA(
+            extras.parseDigits(u8, input[1..3], 16) catch unreachable,
+            extras.parseDigits(u8, input[3..5], 16) catch unreachable,
+            extras.parseDigits(u8, input[5..7], 16) catch unreachable,
+            extras.parseDigits(u8, input[7..9], 16) catch unreachable,
+        ),
+        else => unreachable,
+    };
 }
 
 pub fn eql(x: Self, y: Self) bool {
